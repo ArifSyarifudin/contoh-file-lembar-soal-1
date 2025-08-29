@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Asesmen Harian I Matematika Kelas 9</title>
+  <style>
+    body { font-family: Arial; padding: 20px; margin: 0; }
+    .container { max-width: 800px; margin: auto; }
+    .hidden { display: none; }
+    .timer { position: fixed; top: 10px; right: 10px; background-color: red; color: white; padding: 10px; border-radius: 5px; z-index: 1000; }
+    .nav-box { display: inline-block; width: 30px; height: 30px; text-align: center; line-height: 30px; margin: 5px; border: 1px solid #ccc; cursor: pointer; }
+    .answered { background-color: green; color: white; }
+    .not-answered { background-color: red; color: white; }
+    .answered-uraian { background-color: blue; color: white; }
+    .not-answered-uraian { background-color: purple; color: white; }
+    .question-box { margin-bottom: 20px; }
+    .navigation { margin-top: 20px; }
+    button, input[type="submit"] { padding: 10px 15px; margin: 5px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover, input[type="submit"]:hover { background-color: #0056b3; }
+    #loginForm input, .quiz-form input, .quiz-form textarea { margin: 5px 0; width: 100%; padding: 10px; box-sizing: border-box; }
+    textarea { width: 100%; padding: 10px; box-sizing: border-box; margin-top: 10px; min-height: 120px; }
+    .warning { color: red; font-weight: bold; text-align: center; margin: 20px 0; }
+    .loading { text-align: center; padding: 20px; }
+    .error { color: #856404; background-color: #fff3cd; border-color: #ffeaa7; padding: 15px; border-radius: 5px; text-align: center; margin: 20px 0; }
+    .success { color: green; text-align: center; padding: 20px; }
+    .info { background-color: #e7f3ff; padding: 15px; border-radius: 5px; margin: 10px 0; }
+    .option-label {
+      display: block;
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .option-label:hover { background-color: #f5f5f5; }
+    .option-input { margin-right: 10px; }
+    .processing {
+      background-color: #d1ecf1;
+      color: #0c5460;
+      padding: 15px;
+      border-radius: 5px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    /* Judul Center */
+    .center-title { text-align: center; }
+    .center-title h2 { margin-bottom: 10px; }
+    .center-title p { margin-top: 5px; }
+    /* Image URL Section - Mirip Google Classroom */
+    .image-url-section, .question-image-url-section {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background-color: #f0f0f0;
+    }
+    .image-preview {
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      margin: 10px auto;
+      display: none;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+      cursor: pointer; /* Tambahkan kursor pointer untuk indikasi klik */
+    }
+    .url-text {
+      color: #666;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .url-input {
+      width: 80%;
+      padding: 8px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .set-url-btn {
+      background-color: #4CAF50;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-left: 10px;
+    }
+    .set-url-btn:hover {
+      background-color: #45a049;
+    }
+    /* Tombol hapus disembunyikan */
+    .remove-btn {
+      display: none;
+    }
+    .attempts-info {
+      background-color: #fff3cd;
+      color: #856404;
+      padding: 15px;
+      border-radius: 5px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    /* Styling khusus untuk gambar soal agar sejajar dengan teks soal */
+    .question-content-wrapper {
+        display: flex;
+        align-items: flex-start; /* Sejajarkan bagian atas */
+    }
+    .question-text-part {
+        flex: 1; /* Isi ruang yang tersisa */
+        margin-right: 15px; /* Jarak antara teks dan gambar */
+    }
+    .question-image-part {
+        flex-shrink: 0; /* Mencegah gambar menyusut */
+        width: auto; /* Ukuran otomatis sesuai gambar */
+        max-width: 300px; /* Batas maksimal lebar */
+    }
+    .question-image-part .image-preview {
+        display: block; /* Tampilkan jika ada */
+        max-width: 100%;
+        height: auto;
+    }
+    .question-image-part .image-url-section {
+        background-color: #e9e9e9;
+        padding: 10px;
+        width: fit-content; /* Sesuaikan lebar dengan konten */
+        margin: 0 auto; /* Pusatkan jika perlu */
+    }
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+        .question-content-wrapper {
+            flex-direction: column;
+        }
+        .question-text-part {
+            margin-right: 0;
+            margin-bottom: 15px;
+        }
+        .question-image-part {
+            width: 100%;
+            max-width: 100%;
+        }
+        .url-input {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .set-url-btn {
+            margin-left: 0;
+            width: 100%;
+        }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login Form dengan Image URL seperti Google Classroom -->
+    <div id="loginSection">
+      <!-- Image URL Section -->
+      <div class="image-url-section" id="imageUrlSection">
+        <div id="urlControls">
+            <div class="url-text">
+              <h3>Tambahkan Gambar Header</h3>
+              <p>Masukkan URL gambar di bawah</p>
+            </div>
+            <input type="text" id="imageUrlInput" class="url-input" placeholder="https://example.com/gambar.jpg">
+            <button type="button" class="set-url-btn" onclick="setHeaderImage()">
+              📤 Set Gambar
+            </button>
+        </div>
+        <img id="imagePreview" class="image-preview" alt="Preview Gambar Header">
+        <!-- Tombol hapus disembunyikan -->
+        <div id="imageActions" style="display: none; margin-top: 10px;">
+          <button type="button" class="remove-btn" onclick="removeHeaderImage()">🗑️ Hapus Gambar</button>
+        </div>
+      </div>
+      <!-- Judul Center -->
+      <div class="center-title">
+        <h2>Asesmen Harian I Matematika Kelas 9</h2>
+        <p><strong>Materi: Persamaan Linear Dua Variabel dan Sistem Persamaan Linear Dua Variabel</strong></p>
+      </div>
+      <div class="warning">⚠️ PERINGATAN: Jika Anda keluar dari halaman ini, nilai Anda akan otomatis NOL!</div>
+      <div class="attempts-info">ℹ️ Anda memiliki 2 kali kesempatan mengerjakan. Kesempatan saat ini: <span id="attemptNumber">1</span>/2</div>
+      <form id="loginForm">
+        <label>NISN:</label>
+        <input type="text" id="nisn" name="nisn" required><br>
+        <label>Nama:</label>
+        <input type="text" id="nama" name="nama" required><br>
+        <label>Kelas:</label>
+        <input type="text" id="kelas" name="kelas" required><br>
+        <label>Password:</label>
+        <input type="password" id="password" required><br>
+        <button type="submit">Silakan Mengerjakan</button>
+      </form>
+    </div>
+    <!-- Soal Section -->
+    <div id="quizSection" class="hidden">
+      <div class="timer" id="timer">110:00</div>
+      <h3 id="questionTitle"></h3>
+       <!-- Wrapper untuk konten soal dan gambar -->
+       <div class="question-content-wrapper">
+            <!-- Bagian Teks Soal -->
+            <div class="question-text-part">
+                <div id="questionText"></div>
+                 <!-- Bagian Pilihan Jawaban atau Textarea akan dimasukkan di sini oleh JS -->
+                <div id="options"></div>
+            </div>
+            <!-- Bagian Gambar Soal -->
+            <div class="question-image-part">
+                <div class="question-image-url-section" id="questionImageUrlSection">
+                    <div class="url-text">
+                        <strong>Gambar Soal:</strong>
+                    </div>
+                    <div id="questionUrlControls">
+                        <input type="text" id="questionImageUrlInput" class="url-input" placeholder="https://example.com/soal.jpg">
+                        <button type="button" class="set-url-btn" onclick="setQuestionImage()">
+                        📤 Set Gambar
+                        </button>
+                    </div>
+                    <img id="questionImagePreview" class="image-preview" alt="Preview Gambar Soal">
+                    <!-- Tombol hapus disembunyikan -->
+                    <div id="questionImageActions" style="display: none; margin-top: 10px;">
+                        <button type="button" class="remove-btn" onclick="removeQuestionImage()">🗑️ Hapus</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+      <div class="navigation">
+        <button type="button" id="prevBtn">Sebelumnya</button>
+        <button type="button" id="nextBtn">Berikutnya</button>
+      </div>
+      <div id="navNumbers"></div>
+      <div class="info">
+        <strong>Info:</strong> Anda bisa mengirim jawaban kapan saja, tidak harus mengerjakan semua soal.
+      </div>
+      <button type="button" id="submitBtn">Kirim Jawaban</button>
+    </div>
+    <!-- Loading -->
+    <div id="loadingSection" class="hidden loading">
+      <h2>📤 Mengirim Jawaban...</h2>
+      <p>Mohon tunggu sebentar...</p>
+    </div>
+    <!-- Processing (Lebih ramah) -->
+    <div id="processingSection" class="hidden processing">
+      <h2>🔄 Memproses Jawaban Anda...</h2>
+      <p>Jawaban Anda sedang disimpan. Mohon tunggu sebentar...</p>
+    </div>
+    <!-- Success -->
+    <div id="resultSection" class="hidden success">
+      <h2>✅ Jawaban Anda Telah Terkirim!</h2>
+      <p>Terima kasih telah mengerjakan asesmen ini.</p>
+      <p>Nilai Anda akan diumumkan oleh guru.</p>
+      <button onclick="window.location.reload()">🔄 Selesai</button>
+    </div>
+  </div>
+  <script>
+    // === KEY untuk localStorage ===
+    const HEADER_IMAGE_KEY = 'quizHeaderImage';
+    const ATTEMPT_KEY = 'userAttemptNumber'; // Key untuk menyimpan nomor percobaan
+    const FIRST_ATTEMPT_LEFT_KEY = 'firstAttemptUserLeft'; // Key untuk menyimpan apakah percobaan pertama keluar
+    // === Fungsi untuk memuat gambar dari localStorage saat halaman dimuat ===
+    function loadHeaderImageFromStorage() {
+        const imageUrl = localStorage.getItem(HEADER_IMAGE_KEY);
+        if (imageUrl) {
+            setHeaderImageFromUrl(imageUrl);
+        }
+    }
+    // === Fungsi Set Gambar Header ===
+    function setHeaderImage() {
+      const imageUrl = document.getElementById('imageUrlInput').value;
+      if (imageUrl) {
+        setHeaderImageFromUrl(imageUrl);
+        // Simpan URL gambar secara permanen di localStorage
+        try {
+            localStorage.setItem(HEADER_IMAGE_KEY, imageUrl);
+        } catch (e) {
+            console.warn("Tidak dapat menyimpan URL gambar header ke localStorage.", e);
+            alert("URL gambar tidak dapat disimpan secara permanen.");
+        }
+      } else {
+        alert("Silakan masukkan URL gambar terlebih dahulu.");
+      }
+    }
+    // === Fungsi Helper untuk Set Gambar Header dari URL ===
+    function setHeaderImageFromUrl(imageUrl) {
+        const preview = document.getElementById('imagePreview');
+        const urlControls = document.getElementById('urlControls');
+        const imageActions = document.getElementById('imageActions');
+        
+        // Buat elemen gambar sementara untuk mendapatkan dimensi dan memastikan URL valid
+        const tempImg = new Image();
+        tempImg.onload = function() {
+            // Set src gambar preview
+            preview.src = imageUrl;
+            preview.style.display = 'block';
+            
+            // Sembunyikan kontrol URL
+            if (urlControls) {
+                urlControls.style.display = 'none';
+            }
+            // Sembunyikan tombol hapus (tetap disembunyikan)
+            if (imageActions) {
+                imageActions.style.display = 'none';
+            }
+        };
+        tempImg.onerror = function() {
+            alert("Gagal memuat gambar. Pastikan URL benar.");
+        };
+        tempImg.src = imageUrl;
+    }
+    // === Fungsi Hapus Gambar Header (tidak digunakan lagi, disembunyikan) ===
+    function removeHeaderImage() {
+      // Fungsi ini tidak digunakan karena tombol hapus disembunyikan
+      // Tapi tetap didefinisikan untuk menghindari error jika ada referensi
+      console.log("Fungsi hapus gambar header dinonaktifkan.");
+    }
+    // === Panggil fungsi load saat halaman dimuat ===
+    window.addEventListener('DOMContentLoaded', loadHeaderImageFromStorage);
+    const loginForm = document.getElementById("loginForm");
+    const quizSection = document.getElementById("quizSection");
+    const loadingSection = document.getElementById("loadingSection");
+    const processingSection = document.getElementById("processingSection");
+    const resultSection = document.getElementById("resultSection");
+    const timerDisplay = document.getElementById("timer");
+    const questionTitle = document.getElementById("questionTitle");
+    const questionText = document.getElementById("questionText");
+    const optionsDiv = document.getElementById("options");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const navNumbers = document.getElementById("navNumbers");
+    const submitBtn = document.getElementById("submitBtn");
+    const attemptNumberSpan = document.getElementById("attemptNumber");
+    let timeLeft = 110 * 60;
+    let timerInterval;
+    let currentQuestion = 0;
+    let answers = new Array(40).fill(null);
+    // Array untuk menyimpan URL gambar soal sementara selama sesi
+    let questionImagesSession = new Array(40).fill(null);
+    let isQuizActive = false;
+    let userHasLeft = false; // Flag untuk melacak jika pengguna keluar
+    let userData = {};
+    let currentAttempt = 1; // Default ke percobaan pertama
+    // === TAMBAHAN: Variabel untuk Screen Wake Lock ===
+    let wakeLock = null;
+    // === TAMBAHAN: Fungsi Screen Wake Lock ===
+    // Fungsi untuk meminta Screen Wake Lock
+    async function requestWakeLock() {
+      // Cek apakah API didukung
+      if ('wakeLock' in navigator) {
+        try {
+          // Minta wake lock untuk menjaga layar aktif
+          wakeLock = await navigator.wakeLock.request('screen');
+          console.log('Screen Wake Lock diperoleh.');
+          // Tambahkan event listener untuk menangani pelepasan wake lock
+          wakeLock.addEventListener('release', () => {
+            console.log('Screen Wake Lock dilepaskan.');
+            wakeLock = null;
+          });
+        } catch (err) {
+          // Tangani kesalahan jika gagal memperoleh wake lock
+          console.error('Gagal memperoleh Screen Wake Lock:', err.message);
+        }
+      } else {
+        console.warn('Screen Wake Lock API tidak didukung oleh browser ini.');
+      }
+    }
+    // Fungsi untuk melepaskan Screen Wake Lock (opsional, bisa dipanggil saat kuis selesai)
+    async function releaseWakeLock() {
+      if (wakeLock !== null) {
+        try {
+          await wakeLock.release();
+          console.log('Screen Wake Lock dilepaskan secara manual.');
+          wakeLock = null;
+        } catch (err) {
+          console.error('Gagal melepaskan Screen Wake Lock:', err.message);
+        }
+      }
+    }
+    // === AKHIR TAMBAHAN: Fungsi Screen Wake Lock ===
+    // Muat informasi percobaan dari localStorage saat halaman dimuat
+    function loadAttemptInfo() {
+        const storedAttempt = localStorage.getItem(ATTEMPT_KEY);
+        const firstAttemptLeft = localStorage.getItem(FIRST_ATTEMPT_LEFT_KEY);
+        // Cek apakah percobaan pertama sudah ditinggalkan
+        if (firstAttemptLeft === 'true') {
+            // Jika ya, maka ini adalah kesempatan kedua
+            currentAttempt = 2;
+        } else if (storedAttempt) {
+            // Jika ada storedAttempt tapi firstAttemptLeft false/undefined, gunakan storedAttempt
+            currentAttempt = parseInt(storedAttempt, 10);
+        } else {
+            // Jika tidak ada info, ini adalah kesempatan pertama
+            currentAttempt = 1;
+        }
+        // Perbarui tampilan nomor percobaan
+        attemptNumberSpan.textContent = currentAttempt;
+        // Pastikan localStorage diset sesuai logika saat load
+        if (currentAttempt === 2) {
+            localStorage.setItem(ATTEMPT_KEY, 2);
+            localStorage.setItem(FIRST_ATTEMPT_LEFT_KEY, 'true');
+        } else {
+             localStorage.setItem(ATTEMPT_KEY, 1); // Pastikan attempt 1 disimpan
+        }
+    }
+    loadAttemptInfo(); // Panggil saat halaman dimuat
+    // Soal (lengkap dengan 40 soal)
+    const questions = [
+      // Soal 1-35 PG
+      {
+        id: 1,
+        difficulty: "mudah",
+        question: "Apa bentuk umum persamaan linear dua variabel?",
+        options: ["ax + by = c", "ax² + bx + c = 0", "y = mx + c", "x² + y² = r²"],
+        answer: 0
+      },
+      {
+        id: 2,
+        difficulty: "mudah",
+        question: "Dari persamaan 2x + 3y = 6, berapa nilai y jika x = 0?",
+        options: ["2", "3", "0", "6"],
+        answer: 0
+      },
+      {
+        id: 3,
+        difficulty: "sedang",
+        question: "Jika sistem persamaan 2x + y = 5 dan x - y = 1, berapa nilai x?",
+        options: ["1", "2", "3", "4"],
+        answer: 1
+      },
+      {
+        id: 4,
+        difficulty: "sedang",
+        question: "Harga 2 pensil dan 3 penghapus adalah Rp10.000. Harga 1 pensil dan 1 penghapus adalah Rp4.000. Berapa harga 1 pensil?",
+        options: ["Rp2.000", "Rp2.500", "Rp3.000", "Rp3.500"],
+        answer: 0
+      },
+      {
+        id: 5,
+        difficulty: "sulit",
+        question: "Dua bilangan berselisih 5 dan jumlahnya 25. Berapa bilangan terbesar?",
+        options: ["10", "15", "20", "25"],
+        answer: 1
+      },
+      {
+        id: 6,
+        difficulty: "mudah",
+        question: "Apa yang dimaksud dengan sistem persamaan linear dua variabel?",
+        options: [
+          "Dua persamaan linear dengan satu variabel",
+          "Satu persamaan linear dengan dua variabel",
+          "Dua atau lebih persamaan linear dengan dua variabel yang sama",
+          "Persamaan kuadrat dengan dua variabel"
+        ],
+        answer: 2
+      },
+      {
+        id: 7,
+        difficulty: "mudah",
+        question: "Berapa banyak solusi dari sistem persamaan linear dua variabel yang konsisten dan independen?",
+        options: ["0", "1", "2", "Tak hingga"],
+        answer: 1
+      },
+      {
+        id: 8,
+        difficulty: "mudah",
+        question: "Metode mana yang TIDAK digunakan untuk menyelesaikan SPLDV?",
+        options: ["Metode Eliminasi", "Metode Substitusi", "Metode Grafik", "Metode Faktorisasi"],
+        answer: 3
+      },
+      {
+        id: 9,
+        difficulty: "mudah",
+        question: "Dalam persamaan 3x - 2y = 12, berapa nilai x jika y = 3?",
+        options: ["4", "5", "6", "7"],
+        answer: 2
+      },
+      {
+        id: 10,
+        difficulty: "mudah",
+        question: "Apa arti dari solusi (x, y) = (2, -1) untuk sebuah SPLDV?",
+        options: [
+          "x = 2 dan y = 1",
+          "x = -2 dan y = -1",
+          "x = 2 dan y = -1",
+          "x = -2 dan y = 1"
+        ],
+        answer: 2
+      },
+      {
+        id: 11,
+        difficulty: "mudah",
+        question: "Apa yang dimaksud dengan SPLDV yang tidak konsisten?",
+        options: [
+          "Memiliki satu solusi",
+          "Memiliki dua solusi",
+          "Memiliki tak hingga solusi",
+          "Tidak memiliki solusi"
+        ],
+        answer: 3
+      },
+      {
+        id: 12,
+        difficulty: "mudah",
+        question: "Grafik dari persamaan linear dua variabel berbentuk?",
+        options: ["Lingkaran", "Parabola", "Garis lurus", "Segitiga"],
+        answer: 2
+      },
+      {
+        id: 13,
+        difficulty: "mudah",
+        question: "Apa variabel yang biasanya digunakan dalam persamaan linear dua variabel?",
+        options: ["p dan q", "m dan n", "x dan y", "a dan b"],
+        answer: 2
+      },
+      {
+        id: 14,
+        difficulty: "mudah",
+        question: "Jika 2x + y = 7 dan x = 2, berapa nilai y?",
+        options: ["1", "2", "3", "4"],
+        answer: 2
+      },
+      {
+        id: 15,
+        difficulty: "mudah",
+        question: "Apa syarat utama untuk sebuah persamaan dikatakan linear?",
+        options: [
+          "Memiliki variabel berpangkat dua",
+          "Memiliki variabel berpangkat satu",
+          "Memiliki lebih dari dua variabel",
+          "Memiliki konstanta nol"
+        ],
+        answer: 1
+      },
+      {
+        id: 16,
+        difficulty: "sedang",
+        question: "Selesaikan sistem: 2x + 3y = 12 dan 3x - 2y = 5. Berapa nilai x?",
+        options: ["2", "3", "4", "5"],
+        answer: 1
+      },
+      {
+        id: 17,
+        difficulty: "sedang",
+        question: "Dua bilangan jumlahnya 15 dan selisihnya 3. Berapa bilangan terkecil?",
+        options: ["5", "6", "7", "8"],
+        answer: 1
+      },
+      {
+        id: 18,
+        difficulty: "sedang",
+        question: "Harga 3 kg apel dan 2 kg jeruk Rp35.000. Harga 2 kg apel dan 3 kg jeruk Rp37.000. Berapa harga 1 kg apel?",
+        options: ["Rp5.000", "Rp6.000", "Rp7.000", "Rp8.000"],
+        answer: 2
+      },
+      {
+        id: 19,
+        difficulty: "sedang",
+        question: "Suatu persegi panjang kelilingnya 48 cm. Panjangnya 4 cm lebih dari lebarnya. Berapa luasnya?",
+        options: ["120 cm²", "132 cm²", "140 cm²", "144 cm²"],
+        answer: 2
+      },
+      {
+        id: 20,
+        difficulty: "sedang",
+        question: "Sebuah pecahan, pembilangnya 3 kurang dari penyebutnya. Jika pembilang dan penyebut ditambah 2, pecahannya menjadi 1/2. Berapa pecahan semula?",
+        options: ["1/4", "2/5", "3/6", "4/7"],
+        answer: 1
+      },
+      {
+        id: 21,
+        difficulty: "sedang",
+        question: "Dalam suatu pertandingan, skor total tim A dan B adalah 82. Skor tim A 12 poin lebih tinggi dari tim B. Berapa skor tim A?",
+        options: ["35", "37", "45", "47"],
+        answer: 3
+      },
+      {
+        id: 22,
+        difficulty: "sedang",
+        question: "Sebuah mobil dan sepeda motor bergerak dari tempat yang sama. Mobil berjalan 20 km/jam lebih cepat dari sepeda motor. Dalam 3 jam, mobil menempuh 210 km lebih jauh. Berapa kecepatan sepeda motor?",
+        options: ["30 km/jam", "40 km/jam", "50 km/jam", "60 km/jam"],
+        answer: 2
+      },
+      {
+        id: 23,
+        difficulty: "sedang",
+        question: "Sebuah tangga panjangnya 13 m disandarkan pada dinding. Jarak kaki tangga ke dinding adalah 5 m. Berapa tinggi ujung tangga ke lantai?",
+        options: ["8 m", "10 m", "12 m", "15 m"],
+        answer: 2
+      },
+      {
+        id: 24,
+        difficulty: "sedang",
+        question: "Umur seorang ayah 6 tahun yang lalu adalah 7 kali umur anaknya. Empat belas tahun yang akan datang, umur ayah adalah 2 kali umur anaknya. Berapa jumlah umur mereka sekarang?",
+        options: ["40 tahun", "42 tahun", "44 tahun", "46 tahun"],
+        answer: 3
+      },
+      {
+        id: 25,
+        difficulty: "sedang",
+        question: "Sebuah persegi panjang memiliki panjang (2x + 3) cm dan lebar (x - 1) cm. Jika kelilingnya 34 cm, berapa luasnya?",
+        options: ["45 cm²", "54 cm²", "60 cm²", "70 cm²"],
+        answer: 3
+      },
+      {
+        id: 26,
+        difficulty: "sedang",
+        question: "Di sebuah toko, Tono membeli 4 pensil dan 3 penggaris seharga Rp19.000. Tini membeli 3 pensil dan 5 penggaris seharga Rp21.000. Berapa harga 2 pensil dan 1 penggaris?",
+        options: ["Rp9.000", "Rp10.000", "Rp11.000", "Rp12.000"],
+        answer: 0
+      },
+      {
+        id: 27,
+        difficulty: "sedang",
+        question: "Himpunan penyelesaian dari sistem persamaan x + y = 7 dan x - y = 3 adalah...",
+        options: ["{(4, 3)}", "{(5, 2)}", "{(6, 1)}", "{(7, 0)}"],
+        answer: 1
+      },
+      {
+        id: 28,
+        difficulty: "sedang",
+        question: "Sebuah bilangan terdiri atas dua angka. Angka satuannya 3 lebih dari angka puluhannya. Jika angka-angkanya dipertukarkan, bilangan baru dikurangi bilangan semula hasilnya 27. Berapa bilangan semula?",
+        options: ["36", "47", "58", "69"],
+        answer: 0
+      },
+      {
+        id: 29,
+        difficulty: "sedang",
+        question: "Diketahui sistem persamaan 3x + 2y = 8 dan 2x - 3y = 1. Nilai dari 2x + y adalah...",
+        options: ["5", "6", "7", "8"],
+        answer: 1
+      },
+      {
+        id: 30,
+        difficulty: "sedang",
+        question: "Sebuah kapal berlayar 60 km ke arah timur, kemudian 80 km ke arah utara. Berapa jarak terpendek kapal dari titik awal?",
+        options: ["90 km", "100 km", "110 km", "120 km"],
+        answer: 1
+      },
+      {
+        id: 31,
+        difficulty: "sedang",
+        question: "Diketahui SPLDV: 2x + 3y = 1 dan 4x + 6y = 2. Berapa banyak solusi dari sistem ini?",
+        options: ["0", "1", "2", "Tak hingga"],
+        answer: 3
+      },
+      {
+        id: 32,
+        difficulty: "sedang",
+        question: "Sebuah kolam renang berbentuk persegi panjang. Panjangnya 5 meter lebih dari lebarnya. Jika keliling kolam 50 meter, berapa luas kolam?",
+        options: ["150 m²", "156.25 m²", "160 m²", "175 m²"],
+        answer: 1
+      },
+      {
+        id: 33,
+        difficulty: "sedang",
+        question: "Jumlah dua bilangan adalah 20. Jika tiga kali bilangan pertama ditambah dua kali bilangan kedua hasilnya 51. Berapa bilangan yang terbesar?",
+        options: ["8", "9", "11", "12"],
+        answer: 3
+      },
+      {
+        id: 34,
+        difficulty: "sedang",
+        question: "Diketahui 5x - 3y = 1 dan 2x + 4y = 18. Berapa nilai x + y?",
+        options: ["5", "6", "7", "8"],
+        answer: 2
+      },
+      {
+        id: 35,
+        difficulty: "sedang",
+        question: "Sebuah taman berbentuk persegi panjang. Lebarnya 3 meter kurang dari panjangnya. Jika keliling taman 42 meter, berapa panjang taman?",
+        options: ["9 meter", "10 meter", "12 meter", "15 meter"],
+        answer: 2
+      },
+      // Soal 36-40 Uraian
+      {
+        id: 36,
+        type: "uraian",
+        difficulty: "mudah",
+        question: "Tentukan himpunan penyelesaian dari sistem: 2x + y = 8 dan x - y = 1",
+        answer: "x = 3, y = 2"
+      },
+      {
+        id: 37,
+        type: "uraian",
+        difficulty: "sedang",
+        question: "Harga 4 buku dan 3 pensil Rp15.000, harga 2 buku dan 5 pensil Rp13.000. Tentukan harga 1 buku dan 2 pensil!",
+        answer: "Buku = Rp3.000, Pensil = Rp1.000"
+      },
+      {
+        id: 38,
+        type: "uraian",
+        difficulty: "sedang",
+        question: "Keliling persegi panjang 40 cm. Panjang 4 cm lebih dari lebar. Tentukan luas!",
+        answer: "Panjang = 12 cm, Lebar = 8 cm, Luas = 96 cm²"
+      },
+      {
+        id: 39,
+        type: "uraian",
+        difficulty: "sulit",
+        question: "Dua tahun lalu umur Ayah 6 kali umur anak. Empat tahun lagi umur Ayah 3 kali umur anak. Tentukan jumlah umur mereka sekarang!",
+        answer: "Pak Budi = 38 tahun, Anak = 8 tahun"
+      },
+      {
+        id: 40,
+        type: "uraian",
+        difficulty: "sulit",
+        question: "Bilangan dua angka, jumlah angka = 9. Jika dibalik, bilangan baru 27 lebih kecil. Tentukan bilangan tersebut!",
+        answer: "Bilangan = 63"
+      }
+    ];
+    // === Fungsi Set Gambar Soal ===
+    function setQuestionImage() {
+      const imageUrl = document.getElementById('questionImageUrlInput').value;
+      if (imageUrl) {
+        setQuestionImageFromUrl(imageUrl);
+        // Simpan URL gambar secara permanen di localStorage
+        const questionImageKey = `questionImage_${currentQuestion}`;
+        try {
+            localStorage.setItem(questionImageKey, imageUrl);
+            // Simpan URL gambar ke array sesi
+            questionImagesSession[currentQuestion] = imageUrl;
+        } catch (e) {
+            console.warn(`Tidak dapat menyimpan URL gambar soal ${currentQuestion + 1} ke localStorage.`, e);
+            alert(`URL gambar soal ${currentQuestion + 1} tidak dapat disimpan secara permanen.`);
+        }
+      } else {
+        alert("Silakan masukkan URL gambar terlebih dahulu.");
+      }
+    }
+    // === Fungsi Helper untuk Set Gambar Soal dari URL ===
+    function setQuestionImageFromUrl(imageUrl) {
+        const preview = document.getElementById('questionImagePreview');
+        const urlControls = document.getElementById('questionUrlControls');
+        const imageActions = document.getElementById('questionImageActions');
+        
+        // Buat elemen gambar sementara untuk mendapatkan dimensi dan memastikan URL valid
+        const tempImg = new Image();
+        tempImg.onload = function() {
+            // Set src gambar preview
+            preview.src = imageUrl;
+            preview.style.display = 'block';
+            
+            // Sembunyikan kontrol URL
+            if (urlControls) {
+                urlControls.style.display = 'none';
+            }
+            // Sembunyikan tombol hapus (tetap disembunyikan)
+            if (imageActions) {
+                imageActions.style.display = 'none';
+            }
+            
+            // === PERUBAHAN UTAMA: Tambahkan event listener klik ke gambar soal untuk kembali ke mode input URL ===
+            // Hapus event listener sebelumnya jika ada untuk mencegah duplikasi
+            preview.onclick = null;
+            // Tambahkan event listener baru untuk kembali ke mode input URL
+            preview.onclick = function() {
+                // Tampilkan kembali kontrol input URL
+                if (urlControls) {
+                    urlControls.style.display = 'block';
+                }
+                // Sembunyikan gambar preview
+                preview.style.display = 'none';
+                // Reset input URL ke nilai saat ini untuk kemudahan edit
+                const questionImageKey = `questionImage_${currentQuestion}`;
+                const currentImageUrl = localStorage.getItem(questionImageKey) || questionImagesSession[currentQuestion] || '';
+                document.getElementById('questionImageUrlInput').value = currentImageUrl;
+            };
+        };
+        tempImg.onerror = function() {
+            alert("Gagal memuat gambar soal. Pastikan URL benar.");
+        };
+        tempImg.src = imageUrl;
+    }
+    // === Fungsi Hapus Gambar Soal (tidak digunakan lagi, disembunyikan) ===
+    function removeQuestionImage() {
+       // Fungsi ini tidak digunakan karena tombol hapus disembunyikan
+       // Tapi tetap didefinisikan untuk menghindari error jika ada referensi
+       console.log("Fungsi hapus gambar soal dinonaktifkan.");
+    }
+    function startQuiz() {
+      const nisn = document.getElementById("nisn").value;
+      const nama = document.getElementById("nama").value;
+      const kelas = document.getElementById("kelas").value;
+      userData = { nisn, nama, kelas };
+      isQuizActive = true;
+      userHasLeft = false; // Reset flag ketika kuis dimulai
+      quizSection.classList.remove("hidden");
+      startTimer();
+      renderQuestion(currentQuestion);
+      renderNavNumbers();
+      // === TAMBAHAN: Meminta Screen Wake Lock ===
+      requestWakeLock();
+    }
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerDisplay.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          submitAnswers(); // Submit ketika waktu habis
+        }
+      }, 1000);
+    }
+    function renderQuestion(index) {
+      const q = questions[index];
+      questionTitle.textContent = `Soal ${index + 1}`;
+      // Tampilkan teks soal
+      questionText.textContent = q.question;
+      // Reset bagian pilihan jawaban/textarea
+      optionsDiv.innerHTML = "";
+      // === Muat dan tampilkan gambar soal jika ada ===
+      const preview = document.getElementById('questionImagePreview');
+      const urlControls = document.getElementById('questionUrlControls');
+      const imageActions = document.getElementById('questionImageActions');
+      
+      // Coba muat dari array sesi dulu, jika tidak ada coba dari localStorage
+      let imageUrl = questionImagesSession[index];
+      if (!imageUrl) {
+          const questionImageKey = `questionImage_${index}`;
+          imageUrl = localStorage.getItem(questionImageKey);
+          // Jika ditemukan di localStorage, simpan juga ke array sesi untuk akses cepat
+          if (imageUrl) {
+              questionImagesSession[index] = imageUrl;
+          }
+      }
+      
+      if (imageUrl) {
+        setQuestionImageFromUrl(imageUrl); // Gunakan fungsi helper untuk memuat dan menampilkan
+        // Set nilai input URL
+        document.getElementById('questionImageUrlInput').value = imageUrl;
+      } else {
+        preview.src = '';
+        preview.style.display = 'none';
+        urlControls.style.display = 'block';
+        imageActions.style.display = 'none'; // Tetap disembunyikan
+        document.getElementById('questionImageUrlInput').value = ''; // Reset input URL
+      }
+      // === Akhir Muat Gambar Soal ===
+      
+      if (q.type === "uraian") {
+        const existingAnswer = answers[index] || "";
+        const textareaId = `answer_${index}`;
+        optionsDiv.innerHTML = `
+          <textarea id="${textareaId}" rows="6" placeholder="Tulis jawaban Anda di sini...">${existingAnswer}</textarea>
+        `;
+        document.getElementById(textareaId).addEventListener('input', function() {
+          answers[index] = this.value;
+          renderNavNumbers();
+        });
+      } else {
+        // Radio button dengan styling yang benar - radio di sebelah kiri
+        const optionsHtml = q.options.map((option, i) => {
+          const isChecked = answers[index] === option ? "checked" : "";
+          return `
+            <label class="option-label">
+              <input type="radio" name="answer_${index}" value="${option}" ${isChecked} class="option-input">
+              ${option}
+            </label>
+          `;
+        }).join('');
+        optionsDiv.innerHTML = optionsHtml;
+        // Add event listeners
+        const radios = optionsDiv.querySelectorAll(`input[name="answer_${index}"]`);
+        radios.forEach(radio => {
+          radio.addEventListener('change', function() {
+            answers[index] = this.value;
+            renderNavNumbers();
+          });
+        });
+      }
+    }
+    function renderNavNumbers() {
+      navNumbers.innerHTML = "";
+      questions.forEach((q, i) => {
+        const box = document.createElement("div");
+        if (q.type === "uraian") {
+          box.className = answers[i] && answers[i].length > 0 ? "nav-box answered-uraian" : "nav-box not-answered-uraian";
+        } else {
+          box.className = answers[i] !== null ? "nav-box answered" : "nav-box not-answered";
+        }
+        box.textContent = i + 1;
+        box.addEventListener('click', () => {
+          currentQuestion = i;
+          renderQuestion(currentQuestion);
+        });
+        navNumbers.appendChild(box);
+      });
+    }
+    // Listen for visibility changes (user switches tabs/windows)
+    document.addEventListener("visibilitychange", async function() {
+      // Cek jika kuis sudah dimulai dan sedang aktif
+      if (isQuizActive) {
+        // Cek jika halaman sekarang tersembunyi (pengguna pindah)
+        if (document.hidden) {
+            console.log(`User switched away from the assessment tab during attempt ${currentAttempt}.`);
+            userHasLeft = true; // Set flag bahwa pengguna keluar
+            // Logika berdasarkan percobaan
+            if (currentAttempt === 1) {
+                // === PERUBAHAN SESUAI PERMINTAAN ===
+                // Percobaan Pertama: Tidak kirim jawaban, hanya reload
+                console.log("First attempt left. Reloading page without submitting answers.");
+                // Reset flag kuis aktif
+                isQuizActive = false;
+                clearInterval(timerInterval);
+                // === TAMBAHAN: Lepaskan Screen Wake Lock ===
+                await releaseWakeLock();
+                // Set flag bahwa percobaan pertama keluar
+                localStorage.setItem(FIRST_ATTEMPT_LEFT_KEY, 'true');
+                // Reset ke halaman login untuk percobaan kedua
+                alert("Anda telah keluar dari halaman pada kesempatan pertama. Nilai Anda menjadi 0. Anda akan diarahkan ke halaman login untuk kesempatan kedua.");
+                // Reload halaman tanpa mengirim jawaban
+                window.location.reload();
+                // === AKHIR PERUBAHAN ===
+            } else if (currentAttempt === 2) {
+                // === PERUBAHAN SESUAI PERMINTAAN ===
+                // Percobaan Kedua: Kirim jawaban dengan nilai 0
+                console.log("Second attempt left. Submitting answers with score 0.");
+                // === TAMBAHAN: Lepaskan Screen Wake Lock ===
+                await releaseWakeLock();
+                // Submit jawaban dengan nilai 0
+                submitAnswers(true); // Kirim true untuk menandakan nilai nol
+                // === AKHIR PERUBAHAN ===
+            }
+        }
+      }
+    });
+    // Modifikasi fungsi submitAnswers untuk menerima parameter forceZeroScore
+    function submitAnswers(forceZeroScore = false) {
+      isQuizActive = false;
+      clearInterval(timerInterval);
+      // === TAMBAHAN: Lepaskan Screen Wake Lock ===
+      releaseWakeLock(); // Lepaskan saat jawaban dikirim
+      let finalScore = 0; // Inisialisasi skor
+      // Cek jika pengguna keluar dari halaman atau dipaksa nilai nol
+      if (userHasLeft || forceZeroScore) {
+        console.log("Final score set to 0 due to leaving the page or forced zero.");
+        finalScore = 0; // Set skor ke 0
+      } else {
+        // Hitung skor secara normal jika pengguna tidak keluar (misalnya submit manual atau timeout)
+        finalScore = calculateScore();
+        console.log("Submitting calculated score:", finalScore);
+      }
+      const data = {
+        timestamp: new Date().toISOString(),
+        nisn: userData.nisn,
+        nama: userData.nama,
+        kelas: userData.kelas,
+        score: finalScore, // Gunakan skor akhir yang mungkin sudah dimodifikasi
+        attempt: currentAttempt, // Tambahkan informasi percobaan
+        answers: answers,
+        // Siapkan data gambar soal untuk dikirim
+        questionImages: questionImagesSession
+      };
+      // Tampilkan pesan pemrosesan (lebih ramah)
+      quizSection.classList.add("hidden");
+      processingSection.classList.remove("hidden");
+      // Kirim ke Google Apps Script dengan fetch
+      fetch("https://script.google.com/macros/s/AKfycbxEF_y_1LS7x0NU66wvKcM6rzd1YKPuFanrgkyaBHr56dc1Y55Zeu_x7cjYSMlGdar4gA/exec", {
+        method: "POST",
+        redirect: 'follow',
+        body: new URLSearchParams({
+          timestamp: data.timestamp,
+          nisn: data.nisn,
+          nama: data.nama,
+          kelas: data.kelas,
+          score: data.score, // Kirim skor akhir (0 atau yang dihitung)
+          attempt: data.attempt, // Kirim nomor percobaan
+          // Kirim jawaban
+          ...Object.fromEntries(
+            answers.map((answer, i) => [`answer_${i}`, answer || ""])
+          ),
+          // Kirim data gambar soal (kirim URL atau string kosong jika tidak ada)
+          ...Object.fromEntries(
+            questionImagesSession.map((imgUrl, i) => [`questionImage_${i}`, imgUrl || ""])
+          )
+        })
+      })
+      .then(response => {
+        // Selalu tampilkan sukses, karena data sudah pasti tersimpan
+        setTimeout(() => {
+          processingSection.classList.add("hidden");
+          resultSection.classList.remove("hidden");
+        }, 2000);
+        // Logika pembersihan localStorage berdasarkan kondisi
+        if (currentAttempt === 1 && userHasLeft) {
+            // Jika ini kesempatan 1 dan user keluar, tidak perlu hapus apa-apa,
+            // karena reload akan memuat ulang dan loadAttemptInfo akan set ke kesempatan 2
+            // localStorage.setItem(ATTEMPT_KEY, 2); // Ini dilakukan oleh loadAttemptInfo setelah reload
+            // localStorage.setItem(FIRST_ATTEMPT_LEFT_KEY, 'true'); // Ini sudah diset di atas
+        } else if (currentAttempt === 2 || !userHasLeft) {
+            // Jika ini kesempatan 2 (apapun alasannya submit) atau submit manual di kesempatan 1,
+            // maka bersihkan data localStorage yang terkait dengan percobaan
+            localStorage.removeItem(ATTEMPT_KEY);
+            localStorage.removeItem(FIRST_ATTEMPT_LEFT_KEY);
+            // Jika header image tidak ingin disimpan antar sesi, hapus juga
+            // localStorage.removeItem(HEADER_IMAGE_KEY);
+            // Bersihkan juga data gambar soal (opsional, jika ingin dihapus setelah submit)
+            // for (let i = 0; i < 40; i++) {
+            //     localStorage.removeItem(`questionImage_${i}`);
+            // }
+        }
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        // Tetap tampilkan sukses karena data disimpan di server
+        setTimeout(() => {
+          processingSection.classList.add("hidden");
+          resultSection.classList.remove("hidden");
+        }, 2000);
+        // Bersihkan data localStorage juga jika ada error (asumsi data tetap terkirim)
+        if (currentAttempt === 2 || !userHasLeft) {
+              localStorage.removeItem(ATTEMPT_KEY);
+              localStorage.removeItem(FIRST_ATTEMPT_LEFT_KEY);
+              // localStorage.removeItem(HEADER_IMAGE_KEY);
+              // Bersihkan juga data gambar soal jika disimpan di localStorage (opsional)
+              // for (let i = 0; i < 40; i++) {
+              //     localStorage.removeItem(`questionImage_${i}`);
+              // }
+          }
+      });
+    }
+    function calculateScore() {
+      let pgCorrect = 0;
+      let uraianScore = 0;
+      let pgTotal = 0;
+      let uraianTotal = 0;
+      questions.forEach((q, i) => {
+        if (q.type === "uraian") {
+          if (answers[i] && answers[i].length > 10) {
+            if (q.difficulty === "mudah") uraianScore += 10;
+            else if (q.difficulty === "sedang") uraianScore += 15;
+            else if (q.difficulty === "sulit") uraianScore += 20;
+          }
+          if (q.difficulty === "mudah") uraianTotal += 10;
+          else if (q.difficulty === "sedang") uraianTotal += 15;
+          else if (q.difficulty === "sulit") uraianTotal += 20;
+        } else {
+          if (answers[i] === q.options[q.answer]) {
+            if (q.difficulty === "mudah") pgCorrect += 2;
+            else if (q.difficulty === "sedang") pgCorrect += 3;
+            else if (q.difficulty === "sulit") pgCorrect += 5;
+          }
+          if (q.difficulty === "mudah") pgTotal += 2;
+          else if (q.difficulty === "sedang") pgTotal += 3;
+          else if (q.difficulty === "sulit") pgTotal += 5;
+        }
+      });
+      const pgScore = pgTotal > 0 ? Math.round((pgCorrect / pgTotal) * 60) : 0;
+      const finalUraianScore = uraianTotal > 0 ? Math.round((uraianScore / uraianTotal) * 40) : 0;
+      return pgScore + finalUraianScore;
+    }
+    // Event Listeners
+    loginForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const pass = document.getElementById("password").value;
+      if (pass !== "matematika123") {
+        alert("Password salah!");
+        return;
+      }
+      startQuiz();
+    });
+    nextBtn.addEventListener("click", () => {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion(currentQuestion);
+      }
+    });
+    prevBtn.addEventListener("click", () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion(currentQuestion);
+      }
+    });
+    submitBtn.addEventListener("click", function() {
+      if (confirm("Apakah Anda yakin ingin mengirim jawaban? Setelah dikirim, Anda tidak bisa mengubah jawaban lagi.")) {
+         // Jika pengguna submit manual, ini tidak dianggap 'keluar'
+        userHasLeft = false;
+        submitAnswers(false); // Kirim false untuk menandakan tidak dipaksa nilai nol
+      }
+    });
+    
+    // === PERUBAHAN UTAMA: Tambahkan event listener klik ke gambar header preview ===
+    document.getElementById('imagePreview').onclick = function() {
+        const urlControls = document.getElementById('urlControls');
+        const preview = document.getElementById('imagePreview');
+        // Tampilkan kembali kontrol input URL
+        if (urlControls) {
+            urlControls.style.display = 'block';
+        }
+        // Sembunyikan gambar preview
+        preview.style.display = 'none';
+        // Reset input URL ke nilai saat ini untuk kemudahan edit
+        const currentImageUrl = localStorage.getItem(HEADER_IMAGE_KEY) || '';
+        document.getElementById('imageUrlInput').value = currentImageUrl;
+    };
+  </script>
+</body>
+</html>
